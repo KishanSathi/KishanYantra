@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanYantra — Buy it. Run it. Fix it.</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Noto Sans Devanagari for crisp Indian scripts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#14532d',
+            emeraldMid: '#166534',
+            emeraldLight: '#dcfce7',
+            amberWarm: '#d97706',
+            amberBright: '#f59e0b',
+            amberLight: '#fef3c7',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth scrolling and high-contrast sunlight-friendly focus styles */
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #f4f7f4;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ======================= TOP STICKY HEADER ======================= -->
+  <header class="sticky top-0 z-40 bg-emeraldDeep text-white shadow-lg border-b border-emerald-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo & Location -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="switchTab('discover')" class="flex items-center gap-2 text-left focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-amberBright text-emeraldDeep flex items-center justify-center shadow-md shrink-0">
+            <!-- Custom SVG Tractor / Gear Logo -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="17" r="3" />
+              <circle cx="18" cy="18" r="2" />
+              <path d="M10 17h6" />
+              <path d="M7 14V9h5l2 5h4" />
+              <path d="M12 9V5h2" />
+            </svg>
+          </div>
+          <div class="leading-tight truncate">
+            <div class="font-extrabold text-base sm:text-lg tracking-tight text-white">KisanYantra</div>
+            <div class="text-[11px] sm:text-xs text-amber-300 font-medium truncate" data-i18n="tagline">Buy it. Run it. Fix it.</div>
+          </div>
+        </button>
+
+        <!-- Location Pill -->
+        <button onclick="showToast('📍 Default pilot location: Nashik, Maharashtra')" class="hidden md:flex items-center gap-1.5 ml-3 px-3 py-1.5 rounded-full bg-emerald-800/80 hover:bg-emerald-700 text-xs font-medium text-emerald-100 border border-emerald-600/60 transition">
+          <svg class="w-3.5 h-3.5 text-amberBright" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span data-i18n="location">Nashik, Maharashtra</span>
+        </button>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Quick Emergency Mechanic CTA -->
+        <button onclick="switchTab('mechanic')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span class="hidden sm:inline" data-i18n="needMechanic">Need a Mechanic</span>
+          <span class="sm:hidden" data-i18n="fixShort">Fix It</span>
+        </button>
+
+        <!-- Login / Logged-In Phone Button -->
+        <button id="headerLoginBtn" onclick="openLoginModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amberWarm hover:bg-amberBright text-white font-semibold text-xs sm:text-sm shadow transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span id="headerLoginText" data-i18n="login">Login</span>
+        </button>
+
+        <!-- Three-Dots (⋮) Dropdown Menu Trigger -->
+        <div class="relative">
+          <button id="menuTriggerBtn" onclick="toggleHeaderMenu(event)" aria-label="Menu" class="w-10 h-10 rounded-xl bg-emerald-800 hover:bg-emerald-700 flex items-center justify-center border border-emerald-600/50 transition">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+
+          <!-- Three-Dots Dropdown Panel -->
+          <div id="headerMenuDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 animate-fadeIn">
+            <!-- 1. Profile & Phone Number -->
+            <div class="p-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-emeraldDeep text-white font-bold flex items-center justify-center shrink-0">
+                <span id="menuAvatarText">FY</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-emeraldDeep uppercase tracking-wider" data-i18n="profile">Profile & Phone</div>
+                <div id="menuPhoneDisplay" class="text-sm font-bold text-slate-900 truncate">Guest Farmer</div>
+              </div>
+            </div>
+
+            <div class="p-2 space-y-0.5 text-sm">
+              <!-- 2. My Garage -->
+              <button onclick="switchTab('garage'); closeHeaderMenu();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-left font-medium transition">
+                <span class="text-lg">🚜</span>
+                <div>
+                  <div class="font-semibold text-slate-900" data-i18n="myGarage">My Garage</div>
+                  <div class="text-[11px] text-slate-500" data-i18n="myGarageSub">My machines & service reminders</div>
+                </div>
+              </button>
+
+              <!-- 3. Order / Booking History -->
+              <button onclick="openHistoryModal(); closeHeaderMenu();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-left font-medium transition">
+                <span class="text-lg">📋</span>
+                <div class="flex-1 flex items-center justify-between">
+                  <div>
+                    <div class="font-semibold text-slate-900" data-i18n="bookingHistory">Order / Booking History</div>
+                    <div class="text-[11px] text-slate-500" data-i18n="bookingHistorySub">Repairs & dealer inquiries</div>
+                  </div>
+                  <span id="menuHistoryBadge" class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-full">0</span>
+                </div>
+              </button>
+
+              <!-- 4. Language Switcher -->
+              <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-100 my-1">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+                  <span>🌐</span>
+                  <span data-i18n="language">Language</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">English</button>
+                  <button onclick="setLanguage('mr')" data-lang="mr" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">मराठी</button>
+                  <button onclick="setLanguage('hi')" data-lang="hi" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">हिन्दी</button>
+                  <button onclick="setLanguage('gu')" data-lang="gu" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">ગુજરાતી</button>
+                  <button onclick="setLanguage('pa')" data-lang="pa" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">ਪੰਜਾਬੀ</button>
+                  <button onclick="setLanguage('ml')" data-lang="ml" class="lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border transition">മലയാളം</button>
+                </div>
+              </div>
+
+              <!-- 5. Partner With Us -->
+              <button onclick="switchTab('partner'); closeHeaderMenu();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-left font-medium transition">
+                <span class="text-lg">🤝</span>
+                <div>
+                  <div class="font-semibold text-slate-900" data-i18n="partnerWithUs">Partner With Us</div>
+                  <div class="text-[11px] text-slate-500" data-i18n="partnerSub">Register as Dealer or Mechanic</div>
+                </div>
+              </button>
+
+              <hr class="my-1 border-slate-100" />
+
+              <!-- 6. Logout / Login -->
+              <button id="menuAuthActionBtn" onclick="handleMenuAuthAction()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-50 text-red-700 font-semibold text-left transition">
+                <span class="text-lg">🚪</span>
+                <span id="menuAuthActionText" data-i18n="logout">Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Horizontal Section Tabs -->
+    <nav class="bg-emeraldMid border-t border-emerald-700/60 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center gap-1 py-1.5">
+        <button data-tab="discover" onclick="switchTab('discover')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🛒</span> <span data-i18n="tabDiscover">Discover Equipment</span>
+        </button>
+        <button data-tab="dealers" onclick="switchTab('dealers')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🏪</span> <span data-i18n="tabDealers">Verified Dealers</span>
+        </button>
+        <button data-tab="mechanic" onclick="switchTab('mechanic')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🔧</span> <span data-i18n="tabMechanic">Book Mechanic</span>
+        </button>
+        <button data-tab="garage" onclick="switchTab('garage')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🚜</span> <span data-i18n="tabGarage">My Garage</span>
+        </button>
+        <button data-tab="partner" onclick="switchTab('partner')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>🤝</span> <span data-i18n="tabPartner">Partner Onboarding</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ======================= MAIN CONTENT AREA ======================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-28">
+
+    <!-- ======== SECTION 1: DISCOVER EQUIPMENT ("BUY IT") ======== -->
+    <section id="section-discover" class="app-section animate-fadeIn space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emeraldDeep via-emeraldMid to-emerald-900 text-white p-6 sm:p-8 shadow-xl border border-emerald-700">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberBright/20 border border-amberBright/40 text-amber-300 text-xs font-bold">
+            <span>✅</span> <span data-i18n="heroBadge">Free for Farmers • Nashik Pilot • Dec 2026</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight" data-i18n="heroTitle">
+            Compare Tractors, Tools &amp; Book a Farm Mechanic in Minutes
+          </h1>
+          <p class="text-sm sm:text-base text-emerald-100 max-w-2xl" data-i18n="heroDesc">
+            One trusted app for every budget. Discover machines with verified local prices, call or WhatsApp trusted Nashik dealers, and get on-demand doorstep repair.
+          </p>
+
+          <!-- Search Bar + Voice Search -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <div class="relative flex-1">
+              <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input id="searchInput" oninput="renderEquipment()" type="text" placeholder="Search Mahindra, Swaraj, tiller, sprayer..." class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-white text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-amberBright/50 shadow-inner" />
+              <button onclick="simulateVoiceSearch()" title="Voice Search" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-amberLight hover:bg-amber-200 text-amberWarm flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="document.getElementById('equipmentGridSection').scrollIntoView({behavior:'smooth'})" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-amberBright hover:bg-amber-400 text-emeraldDeep font-extrabold text-sm shadow-lg transition whitespace-nowrap" data-i18n="browseEquipment">
+                Browse Equipment
+              </button>
+              <button onclick="switchTab('mechanic')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition whitespace-nowrap" data-i18n="bookMechanicBtn">
+                Book a Mechanic
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Decorative SVG motif -->
+        <svg class="hidden lg:block absolute -right-8 -bottom-10 w-64 h-64 text-emerald-800/40 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="7" cy="17" r="3" />
+          <circle cx="18" cy="18" r="2" />
+          <path d="M10 17h6v-3h-2l-2-5H7v5a3 3 0 003 3z" />
+        </svg>
+      </div>
+
+      <!-- Filter Chips + Sort Bar -->
+      <div id="equipmentGridSection" class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="sortSelect" class="text-xs font-bold text-slate-600 uppercase" data-i18n="sortBy">Sort:</label>
+          <select id="sortSelect" onchange="renderEquipment()" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emeraldMid">
+            <option value="low" data-i18n="sortLow">Price: Low to High</option>
+            <option value="high" data-i18n="sortHigh">Price: High to Low</option>
+            <option value="latest" data-i18n="sortLatest">Latest Launches</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Equipment Cards Grid -->
+      <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ======== SECTION 2: VERIFIED DEALERS ("NEAR ME") ======== -->
+    <section id="section-dealers" class="app-section hidden animate-fadeIn space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-emeraldDeep flex items-center gap-2">
+            <span>🏪</span> <span data-i18n="dealersTitle">Verified Dealers Near You</span>
+          </h2>
+          <p class="text-sm text-slate-600 mt-1" data-i18n="dealersSub">GST-verified showrooms &amp; retailers in Nashik district with active offers.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="talukaFilter" class="text-xs font-bold text-slate-600 uppercase">Area:</label>
+          <select id="talukaFilter" onchange="renderDealers()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-emeraldMid">
+            <option value="All">All Nashik Areas</option>
+            <option value="Pimpalgaon Baswant">Pimpalgaon Baswant</option>
+            <option value="Niphad">Niphad</option>
+            <option value="Sinnar">Sinnar</option>
+            <option value="Satpur Nashik">Satpur Nashik</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dealersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ======== SECTION 3: ON-DEMAND MECHANIC ("FIX IT") ======== -->
+    <section id="section-mechanic" class="app-section hidden animate-fadeIn max-w-4xl mx-auto space-y-6">
+      <!-- Progress Stepper -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-emeraldDeep flex items-center gap-2">
+              <span>🔧</span> <span data-i18n="mechTitle">On-Demand Farm Mechanic</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5" data-i18n="mechSub">Verified local mechanics come directly to your farm or field.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold">ETA ~25–40 mins</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div id="stepIndicator1" class="step-pill p-2.5 rounded-xl border text-center text-xs font-bold transition">1. Problem</div>
+          <div id="stepIndicator2" class="step-pill p-2.5 rounded-xl border text-center text-xs font-bold transition">2. Choose Mechanic</div>
+          <div id="stepIndicator3" class="step-pill p-2.5 rounded-xl border text-center text-xs font-bold transition">3. Track Arrival</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Machine & Problem Form -->
+      <div id="mechStep1" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200 space-y-5">
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-2">1. Select Machine Type</label>
+          <div id="mechMachineOptions" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-2">2. What is the Problem?</label>
+          <div id="mechProblemOptions" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-1.5">3. Village / Taluka</label>
+            <input id="mechVillageInput" type="text" value="Pimpalgaon Baswant, Nashik" placeholder="e.g., Niphad, Nashik" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-1.5">Optional Note (Voice / Photo)</label>
+            <div class="flex gap-2">
+              <button type="button" onclick="simulateAttachment('voice')" class="flex-1 px-3 py-3 rounded-xl bg-amberLight hover:bg-amber-200 text-amberWarm text-xs font-bold border border-amber-300 transition">
+                🎤 Voice Note
+              </button>
+              <button type="button" onclick="simulateAttachment('photo')" class="flex-1 px-3 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emeraldDeep text-xs font-bold border border-emerald-200 transition">
+                📷 Add Photo
+              </button>
+            </div>
+            <div id="mechAttachStatus" class="text-[11px] font-semibold text-emerald-700 mt-1 hidden"></div>
+          </div>
+        </div>
+
+        <button onclick="goToMechStep2()" class="w-full py-4 rounded-2xl bg-emeraldDeep hover:bg-emeraldMid text-white font-extrabold text-base shadow-lg transition">
+          Find Nearby Verified Mechanics →
+        </button>
+      </div>
+
+      <!-- STEP 2: Matched Verified Mechanics -->
+      <div id="mechStep2" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-slate-900">Matched Mechanics near <span id="matchedAreaLabel" class="text-emeraldDeep">Nashik</span></h3>
+          <button onclick="setMechStep(1)" class="text-sm font-bold text-emeraldDeep hover:underline">← Change Problem</button>
+        </div>
+        <div id="mechanicsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- STEP 3: Booking Confirmation & Live Arrival Tracker -->
+      <div id="mechStep3" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-200 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-xs font-extrabold mb-1">✅ BOOKING CONFIRMED</span>
+            <h3 class="text-2xl font-extrabold text-slate-900">Booking ID: <span id="confirmBookingId" class="text-emeraldDeep">KY-1024</span></h3>
+            <p id="confirmSummaryText" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs font-bold text-slate-500 uppercase">Visit Fee</div>
+            <div id="confirmVisitFee" class="text-2xl font-extrabold text-amberWarm">₹299</div>
+            <div class="text-[11px] font-semibold text-slate-500">Pay via UPI or Cash after job</div>
+          </div>
+        </div>
+
+        <!-- Arrival Timeline Tracker -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-800">Live Arrival Tracker</h4>
+            <button onclick="advanceTrackerStatus()" class="px-3 py-1.5 rounded-lg bg-amberLight hover:bg-amber-200 text-amberWarm text-xs font-bold transition">
+              Simulate Next Status ↻
+            </button>
+          </div>
+          <div id="trackerTimeline" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="openHistoryModal()" class="flex-1 py-3.5 rounded-2xl bg-emeraldDeep hover:bg-emeraldMid text-white font-bold text-sm transition">
+            View in Order / Booking History
+          </button>
+          <button onclick="setMechStep(1)" class="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+            Book Another Mechanic
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SECTION 4: MY GARAGE ("RUN IT") ======== -->
+    <section id="section-garage" class="app-section hidden animate-fadeIn max-w-5xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-emeraldDeep flex items-center gap-2">
+            <span>🚜</span> <span data-i18n="garageTitle">My Garage (My Machines)</span>
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">Track service reminders, warranty status, and book instant servicing.</p>
+        </div>
+        <button onclick="toggleAddMachineForm()" class="px-5 py-3 rounded-2xl bg-amberWarm hover:bg-amberBright text-white font-bold text-sm shadow transition">
+          + Add Machine
+        </button>
+      </div>
+
+      <!-- Add Machine Form (Collapsible) -->
+      <form id="addMachineForm" onsubmit="addGarageMachine(event)" class="hidden bg-emerald-50 rounded-3xl p-5 border border-emerald-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="garageNameInput" required type="text" placeholder="Model (e.g., Swaraj 744 FE)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+        <input id="garageYearInput" required type="number" min="1995" max="2026" value="2024" placeholder="Purchase Year" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+        <input id="garageServiceInput" required type="text" placeholder="Next Service (e.g., 15 Jan 2027)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white font-bold text-sm transition">Save to Garage</button>
+      </form>
+
+      <div id="garageGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ======== SECTION 5: PARTNER ONBOARDING ======== -->
+    <section id="section-partner" class="app-section hidden animate-fadeIn max-w-3xl mx-auto space-y-5">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+        <h2 class="text-2xl font-extrabold text-emeraldDeep flex items-center gap-2">
+          <span>🤝</span> <span data-i18n="partnerTitle">Partner With KisanYantra</span>
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">Grow your showroom sales or earn weekly payouts as a verified farm mechanic in Maharashtra.</p>
+
+        <div class="flex gap-2 mt-5 p-1 bg-slate-100 rounded-2xl">
+          <button id="partnerTabDealer" onclick="switchPartnerTab('dealer')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition">Register as Verified Dealer</button>
+          <button id="partnerTabMechanic" onclick="switchPartnerTab('mechanic')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition">Register as Mechanic</button>
+        </div>
+
+        <!-- Dealer Registration Form -->
+        <form id="dealerRegForm" onsubmit="submitPartnerForm(event, 'Dealer')" class="mt-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input required type="text" placeholder="Shop / Showroom Name *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="text" placeholder="Owner Full Name *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="text" placeholder="GST Number (e.g., 27ABCDE1234F1Z5) *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium uppercase focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <input required type="text" placeholder="Taluka / Market Area (e.g., Pimpalgaon Baswant, Nashik) *" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep hover:bg-emeraldMid text-white font-extrabold text-sm shadow-lg transition">Submit Dealer Verification Request</button>
+        </form>
+
+        <!-- Mechanic Registration Form -->
+        <form id="mechanicRegForm" onsubmit="submitPartnerForm(event, 'Mechanic')" class="hidden mt-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input required type="text" placeholder="Full Name *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="text" placeholder="Skills (e.g., Tractor Engine, Hydraulic, Electrical) *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+            <input required type="text" placeholder="Service Radius (e.g., 25 km around Niphad) *" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <input required type="number" min="1" placeholder="Years of Experience *" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-amberWarm hover:bg-amberBright text-white font-extrabold text-sm shadow-lg transition">Join as Verified Farm Mechanic</button>
+        </form>
+
+        <div id="partnerConfirmBanner" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emeraldDeep font-semibold text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= FLOATING COMPARE BAR ======================= -->
+  <div id="compareBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="px-2.5 py-1 rounded-lg bg-amberBright text-emeraldDeep font-extrabold text-xs shrink-0" id="compareCountBadge">0/3</span>
+      <span class="text-xs sm:text-sm font-semibold truncate" id="compareNamesPreview">Select 2–3 machines to compare</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="clearCompare()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Clear</button>
+      <button id="openCompareModalBtn" onclick="openCompareModal()" class="px-4 py-1.5 rounded-xl bg-amberBright hover:bg-amber-400 text-emeraldDeep font-extrabold text-xs sm:text-sm transition">
+        Compare Now
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================= MODALS ======================= -->
+
+  <!-- Comparison Modal -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-emeraldDeep text-white px-6 py-4 flex items-center justify-between rounded-t-3xl">
+        <h3 class="text-lg font-extrabold">Side-by-Side Machine Comparison</h3>
+        <button onclick="closeModal('compareModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+      <div id="compareModalBody" class="p-4 sm:p-6 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Mobile OTP Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl animate-fadeIn">
+      <div class="bg-emeraldDeep text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold" data-i18n="loginTitle">Farmer Login (OTP)</h3>
+          <p class="text-xs text-emerald-200">No password needed • Free forever</p>
+        </div>
+        <button onclick="closeModal('loginModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="loginStepPhone" class="space-y-3">
+          <label class="block text-sm font-bold text-slate-700">Enter 10-Digit Mobile Number</label>
+          <div class="flex">
+            <span class="px-3.5 py-3 rounded-l-xl bg-slate-100 border border-r-0 border-slate-300 font-bold text-slate-700 text-sm">+91</span>
+            <input id="loginPhoneInput" type="tel" maxlength="10" placeholder="9876543210" class="flex-1 px-3.5 py-3 rounded-r-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <button onclick="sendSimulatedOtp()" class="w-full py-3.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white font-extrabold text-sm shadow transition">Send OTP</button>
+        </div>
+
+        <div id="loginStepOtp" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-amberLight border border-amber-300 text-amberWarm text-xs font-bold">
+            Prototype Demo OTP: <span class="text-base font-extrabold tracking-widest">1234</span>
+          </div>
+          <label class="block text-sm font-bold text-slate-700">Enter 4-Digit OTP</label>
+          <input id="loginOtpInput" type="tel" maxlength="4" placeholder="1234" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-extrabold text-center text-xl tracking-widest focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          <button onclick="verifySimulatedOtp()" class="w-full py-3.5 rounded-xl bg-amberWarm hover:bg-amberBright text-white font-extrabold text-sm shadow transition">Verify &amp; Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order / Booking History Modal -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-emeraldDeep text-white px-6 py-4 flex items-center justify-between rounded-t-3xl">
+        <h3 class="text-lg font-extrabold" data-i18n="bookingHistory">Order / Booking History</h3>
+        <button onclick="closeModal('historyModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+      <div id="historyModalBody" class="p-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 max-w-xs bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 animate-fadeIn"></div>
+
+  <!-- ======================= JAVASCRIPT APPLICATION LOGIC ======================= -->
+  <script>
+    // ---------------- 1. MULTI-LANGUAGE DICTIONARY (6 LANGUAGES) ----------------
+    const TRANSLATIONS = {
+      en: {
+        tagline: 'Buy it. Run it. Fix it.',
+        location: 'Nashik, Maharashtra',
+        needMechanic: 'Need a Mechanic',
+        fixShort: 'Fix It',
+        login: 'Login',
+        logout: 'Logout',
+        profile: 'Profile & Phone',
+        myGarage: 'My Garage',
+        myGarageSub: 'My machines & service reminders',
+        bookingHistory: 'Order / Booking History',
+        bookingHistorySub: 'Repairs & dealer inquiries',
+        language: 'Language',
+        partnerWithUs: 'Partner With Us',
+        partnerSub: 'Register as Dealer or Mechanic',
+        tabDiscover: 'Discover Equipment',
+        tabDealers: 'Verified Dealers',
+        tabMechanic: 'Book Mechanic',
+        tabGarage: 'My Garage',
+        tabPartner: 'Partner Onboarding',
+        heroBadge: 'Free for Farmers • Nashik Pilot • Dec 2026',
+        heroTitle: 'Compare Tractors, Tools & Book a Farm Mechanic in Minutes',
+        heroDesc: 'One trusted app for every budget. Discover machines with verified local prices, call or WhatsApp trusted Nashik dealers, and get on-demand doorstep repair.',
+        browseEquipment: 'Browse Equipment',
+        bookMechanicBtn: 'Book a Mechanic',
+        sortBy: 'Sort:',
+        sortLow: 'Price: Low to High',
+        sortHigh: 'Price: High to Low',
+        sortLatest: 'Latest Launches',
+        dealersTitle: 'Verified Dealers Near You',
+        dealersSub: 'GST-verified showrooms & retailers in Nashik district with active offers.',
+        mechTitle: 'On-Demand Farm Mechanic',
+        mechSub: 'Verified local mechanics come directly to your farm or field.',
+        garageTitle: 'My Garage (My Machines)',
+        partnerTitle: 'Partner With KisanYantra',
+        loginTitle: 'Farmer Login (OTP)',
+      },
+      mr: {
+        tagline: 'खरेदी करा. चालवा. दुरुस्त करा.',
+        location: 'नाशिक, महाराष्ट्र',
+        needMechanic: 'मेकॅनिक हवा आहे',
+        fixShort: 'दुरुस्ती',
+        login: 'लॉगिन',
+        logout: 'लॉगआउट',
+        profile: 'प्रोफाइल आणि मोबाईल',
+        myGarage: 'माझे गॅरेज',
+        myGarageSub: 'माझी यंत्रे आणि सर्व्हिस रिमाइंडर',
+        bookingHistory: 'बुकिंग इतिहास',
+        bookingHistorySub: 'दुरुस्ती आणि डीलर चौकशी',
+        language: 'भाषा निवडा',
+        partnerWithUs: 'आमच्यासोबत भागीदारी करा',
+        partnerSub: 'डीलर किंवा मेकॅनिक नोंदणी',
+        tabDiscover: 'यंत्रे पहा',
+        tabDealers: 'प्रमाणित डीलर्स',
+        tabMechanic: 'मेकॅनिक बुक करा',
+        tabGarage: 'माझे गॅरेज',
+        tabPartner: 'पार्टनर नोंदणी',
+        heroBadge: 'शेतकऱ्यांसाठी मोफत • नाशिक पायलट • डिसेंबर 2026',
+        heroTitle: 'ट्रॅक्टर, अवजारे तुलना करा आणि काही मिनिटांत मेकॅनिक बोलवा',
+        heroDesc: 'प्रत्येक बजेटसाठी एकच विश्वासू ॲप. नाशिकमधील प्रमाणित डीलर्सशी थेट संपर्क साधा आणि शेतातच दुरुस्ती मिळवा.',
+        browseEquipment: 'यंत्रे पहा',
+        bookMechanicBtn: 'मेकॅनिक बुक करा',
+        sortBy: 'क्रम:',
+        sortLow: 'किंमत: कमी ते जास्त',
+        sortHigh: 'किंमत: जास्त ते कमी',
+        sortLatest: 'नवीन लाँच',
+        dealersTitle: 'जवळचे प्रमाणित डीलर्स',
+        dealersSub: 'नाशिक जिल्ह्यातील GST प्रमाणित शोरूम आणि ऑफर्स.',
+        mechTitle: 'शेतावर तातडीची मेकॅनिक सेवा',
+        mechSub: 'प्रमाणित मेकॅनिक थेट तुमच्या शेतात येतात.',
+        garageTitle: 'माझे गॅरेज (माझी यंत्रे)',
+        partnerTitle: 'किसानयंत्र पार्टनर बना',
+        loginTitle: 'शेतकरी लॉगिन (OTP)',
+      },
+      hi: {
+        tagline: 'खरीदें. चलाएं. ठीक करें.',
+        location: 'नासिक, महाराष्ट्र',
+        needMechanic: 'मैकेनिक चाहिए',
+        fixShort: 'मरम्मत',
+        login: 'लॉगिन',
+        logout: 'लॉगआउट',
+        profile: 'प्रोफाइल और मोबाइल',
+        myGarage: 'मेरा गैरेज',
+        myGarageSub: 'मेरी मशीनें और सर्विस रिमाइंडर',
+        bookingHistory: 'बुकिंग इतिहास',
+        bookingHistorySub: 'मरम्मत और डीलर पूछताछ',
+        language: 'भाषा चुनें',
+        partnerWithUs: 'हमारे साथ जुड़ें',
+        partnerSub: 'डीलर या मैकेनिक पंजीकरण',
+        tabDiscover: 'मशीनें देखें',
+        tabDealers: 'सत्यापित डीलर',
+        tabMechanic: 'मैकेनिक बुक करें',
+        tabGarage: 'मेरा गैरेज',
+        tabPartner: 'पार्टनर पंजीकरण',
+        heroBadge: 'किसानों के लिए मुफ्त • नासिक पायलट • दिसंबर 2026',
+        heroTitle: 'ट्रैक्टर, कृषि यंत्रों की तुलना करें और मिनटों में मैकेनिक बुलाएं',
+        heroDesc: 'हर बजट के लिए एक भरोसेमंद ऐप। सत्यापित डीलरों से कॉल या व्हाट्सएप पर बात करें और खेत पर ही मरम्मत पाएं।',
+        browseEquipment: 'मशीनें देखें',
+        bookMechanicBtn: 'मैकेनिक बुक करें',
+        sortBy: 'क्रम:',
+        sortLow: 'कीमत: कम से ज्यादा',
+        sortHigh: 'कीमत: ज्यादा से कम',
+        sortLatest: 'नए लॉन्च',
+        dealersTitle: 'आपके पास सत्यापित डीलर',
+        dealersSub: 'नासिक जिले में GST सत्यापित शोरूम और ऑफर।',
+        mechTitle: 'ऑन-डिमांड कृषि मैकेनिक',
+        mechSub: 'सत्यापित मैकेनिक सीधे आपके खेत पर आते हैं।',
+        garageTitle: 'मेरा गैरेज (मेरी मशीनें)',
+        partnerTitle: 'किसानयंत्र पार्टनर बनें',
+        loginTitle: 'किसान लॉगिन (OTP)',
+      },
+      gu: {
+        tagline: 'ખરીદો. ચલાવો. રીપેર કરો.',
+        location: 'નાસિક, મહારાષ્ટ્ર',
+        needMechanic: 'મિકેનિક જોઈએ છે',
+        fixShort: 'રીપેર',
+        login: 'લોગિન',
+        logout: 'લોગઆઉટ',
+        profile: 'પ્રોફાઇલ અને ફોન',
+        myGarage: 'મારું ગેરેજ',
+        myGarageSub: 'મારા મશીનો અને સર્વિસ રિમાઇન્ડર',
+        bookingHistory: 'બુકિંગ ઇતિહાસ',
+        bookingHistorySub: 'રીપેર અને ડીલર પૂછપરછ',
+        language: 'ભાષા પસંદ કરો',
+        partnerWithUs: 'અમારી સાથે જોડાઓ',
+        partnerSub: 'ડીલર અથવા મિકેનિક નોંધણી',
+        tabDiscover: 'સાધનો જુઓ',
+        tabDealers: 'પ્રમાણિત ડીલરો',
+        tabMechanic: 'મિકેનિક બુક કરો',
+        tabGarage: 'મારું ગેરેજ',
+        tabPartner: 'પાર્ટનર નોંધણી',
+        heroBadge: 'ખેડૂતો માટે મફત • નાસિક પાયલોટ',
+        heroTitle: 'ટ્રેક્ટર અને સાધનોની સરખામણી કરો અને તરત મિકેનિક બોલાવો',
+        heroDesc: 'દરેક બજેટ માટે વિશ્વસનીય એપ. ડીલર સાથે સીધી વાત કરો અને ખેતરમાં જ રીપેરિંગ મેળવો.',
+        browseEquipment: 'સાધનો જુઓ',
+        bookMechanicBtn: 'મિકેનિક બુક કરો',
+        sortBy: 'ક્રમ:',
+        sortLow: 'કિંમત: ઓછી થી વધુ',
+        sortHigh: 'કિંમત: વધુ થી ઓછી',
+        sortLatest: 'નવા લોન્ચ',
+        dealersTitle: 'નજીકના પ્રમાણિત ડીલરો',
+        dealersSub: 'GST પ્રમાણિત શોરૂમ અને ઓફરો.',
+        mechTitle: 'ઓન-ડિમાન્ડ મિકેનિક',
+        mechSub: 'પ્રમાણિત મિકેનિક સીધા તમારા ખેતરે આવશે.',
+        garageTitle: 'મારું ગેરેજ',
+        partnerTitle: 'પાર્ટનર બનો',
+        loginTitle: 'ખેડૂત લોગિન (OTP)',
+      },
+      pa: {
+        tagline: 'ਖਰੀਦੋ. ਚਲਾਓ. ਠੀਕ ਕਰੋ.',
+        location: 'ਨਾਸਿਕ, ਮਹਾਰਾਸ਼ਟਰ',
+        needMechanic: 'ਮਕੈਨਿਕ ਚਾਹੀਦਾ ਹੈ',
+        fixShort: 'ਮੁਰੰਮਤ',
+        login: 'ਲਾਗਇਨ',
+        logout: 'ਲਾਗਆਉਟ',
+        profile: 'ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਫ਼ੋਨ',
+        myGarage: 'ਮੇਰਾ ਗੈਰੇਜ',
+        myGarageSub: 'ਮੇਰੀਆਂ ਮਸ਼ੀਨਾਂ ਅਤੇ ਸਰਵਿਸ ਰਿਮਾਈਂਡਰ',
+        bookingHistory: 'ਬੁਕਿੰਗ ਇਤਿਹਾਸ',
+        bookingHistorySub: 'ਮੁਰੰਮਤ ਅਤੇ ਡੀਲਰ ਪੁੱਛਗਿੱਛ',
+        language: 'ਭਾਸ਼ਾ ਚੁਣੋ',
+        partnerWithUs: 'ਸਾਡੇ ਨਾਲ ਜੁੜੋ',
+        partnerSub: 'ਡੀਲਰ ਜਾਂ ਮਕੈਨਿਕ ਰਜਿਸਟ੍ਰੇਸ਼ਨ',
+        tabDiscover: 'ਮਸ਼ੀਨਾਂ ਦੇਖੋ',
+        tabDealers: 'ਪ੍ਰਮਾਣਿਤ ਡੀਲਰ',
+        tabMechanic: 'ਮਕੈਨਿਕ ਬੁੱਕ ਕਰੋ',
+        tabGarage: 'ਮੇਰਾ ਗੈਰੇਜ',
+        tabPartner: 'ਪਾਰਟਨਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ',
+        heroBadge: 'ਕਿਸਾਨਾਂ ਲਈ ਮੁਫ਼ਤ • ਨਾਸਿਕ ਪਾਇਲਟ',
+        heroTitle: 'ਟਰੈਕਟਰ ਅਤੇ ਸੰਦਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ ਅਤੇ ਮਿੰਟਾਂ ਵਿੱਚ ਮਕੈਨਿਕ ਬੁਲਾਓ',
+        heroDesc: 'ਹਰ ਬਜਟ ਲਈ ਭਰੋਸੇਯੋਗ ਐਪ। ਸਿੱਧਾ ਡੀਲਰ ਨੂੰ ਕਾਲ ਕਰੋ ਅਤੇ ਖੇਤ ਵਿੱਚ ਹੀ ਮੁਰੰਮਤ ਪਾਓ।',
+        browseEquipment: 'ਮਸ਼ੀਨਾਂ ਦੇਖੋ',
+        bookMechanicBtn: 'ਮਕੈਨਿਕ ਬੁੱਕ ਕਰੋ',
+        sortBy: 'ਕ੍ਰਮ:',
+        sortLow: 'ਕੀਮਤ: ਘੱਟ ਤੋਂ ਵੱਧ',
+        sortHigh: 'ਕੀਮਤ: ਵੱਧ ਤੋਂ ਘੱਟ',
+        sortLatest: 'ਨਵੇਂ ਮਾਡਲ',
+        dealersTitle: 'ਨੇੜਲੇ ਪ੍ਰਮਾਣਿਤ ਡੀਲਰ',
+        dealersSub: 'GST ਪ੍ਰਮਾਣਿਤ ਸ਼ੋਅਰੂਮ ਅਤੇ ਆਫਰਾਂ।',
+        mechTitle: 'ਆਨ-ਡਿਮਾਂਡ ਖੇਤੀ ਮਕੈਨਿਕ',
+        mechSub: 'ਪ੍ਰਮਾਣਿਤ ਮਕੈਨਿਕ ਸਿੱਧਾ ਤੁਹਾਡੇ ਖੇਤ ਪਹੁੰਚਣਗੇ।',
+        garageTitle: 'ਮੇਰਾ ਗੈਰੇਜ',
+        partnerTitle: 'ਪਾਰਟਨਰ ਬਣੋ',
+        loginTitle: 'ਕਿਸਾਨ ਲਾਗਇਨ (OTP)',
+      },
+      ml: {
+        tagline: 'വാങ്ങൂ. ഓടിക്കൂ. നന്നാക്കൂ.',
+        location: 'നാസിക്, മഹാരാഷ്ട്ര',
+        needMechanic: 'മെക്കാനിക്കിനെ വേണം',
+        fixShort: 'നന്നാക്കുക',
+        login: 'ലോഗിൻ',
+        logout: 'ലോഗ് ഔട്ട്',
+        profile: 'പ്രൊഫൈൽ & ഫോൺ',
+        myGarage: 'എൻ്റെ ഗാരേജ്',
+        myGarageSub: 'യന്ത്രങ്ങളും സർവീസ് റിമൈൻഡറും',
+        bookingHistory: 'ബുക്കിംഗ് ചരിത്രം',
+        bookingHistorySub: 'അറ്റകുറ്റപ്പണികളും ഡീലർ അന്വേഷണങ്ങളും',
+        language: 'ഭാഷ തിരഞ്ഞെടുക്കുക',
+        partnerWithUs: 'ഞങ്ങളോടൊപ്പം ചേരുക',
+        partnerSub: 'ഡീലർ / മെക്കാനിക് രജിസ്ട്രേഷൻ',
+        tabDiscover: 'യന്ത്രങ്ങൾ കാണുക',
+        tabDealers: 'സ്ഥിരീകരിച്ച ഡീലർമാർ',
+        tabMechanic: 'മെക്കാനിക്കിനെ ബുക്ക് ചെയ്യൂ',
+        tabGarage: 'എൻ്റെ ഗാരേജ്',
+        tabPartner: 'പാർട്ണർ രജിസ്ട്രേഷൻ',
+        heroBadge: 'കർഷകർക്ക് സൗജന്യം • നാസിക് പൈലറ്റ്',
+        heroTitle: 'ട്രാക്ടറുകളും ഉപകരണങ്ങളും താരതമ്യം ചെയ്യൂ, മെക്കാനിക്കിനെ വിളിക്കൂ',
+        heroDesc: 'ഓരോ ബജറ്റിനും വിശ്വസ്തമായ ആപ്പ്. ഡീലർമാരെ നേരിട്ട് വിളിച്ച് കൃഷിയിടത്തിൽ തന്നെ സർവീസ് നേടൂ.',
+        browseEquipment: 'യന്ത്രങ്ങൾ കാണുക',
+        bookMechanicBtn: 'മെക്കാനിക്കിനെ ബുക്ക് ചെയ്യൂ',
+        sortBy: 'ക്രമം:',
+        sortLow: 'വില: കുറഞ്ഞത് മുതൽ കൂടിയത്',
+        sortHigh: 'വില: കൂടിയത് മുതൽ കുറഞ്ഞത്',
+        sortLatest: 'പുതിയ ലോഞ്ചുകൾ',
+        dealersTitle: 'അടുത്തുള്ള ഡീലർമാർ',
+        dealersSub: 'GST സ്ഥിരീകരിച്ച ഷോറൂമുകളും ഓഫറുകളും.',
+        mechTitle: 'ഓൺ-ഡിമാൻഡ് മെക്കാനിക്',
+        mechSub: 'സ്ഥിരീകരിച്ച മെക്കാനിക്കുകൾ നേരിട്ട് കൃഷിയിടത്തിലെത്തും.',
+        garageTitle: 'എൻ്റെ ഗാരേജ്',
+        partnerTitle: 'പാർട്ണർ ആകുക',
+        loginTitle: 'കർഷക ലോഗിൻ (OTP)',
+      },
+    };
+
+    // ---------------- 2. REALISTIC MOCK DATA ----------------
+    const EQUIPMENT = [
+      { id: 1, name: 'Mahindra 575 DI XP Plus', brand: 'Mahindra', category: 'Tractors', spec: '47 HP • 4 Cylinder • 1500 kg Lift', price: 695000, priceText: '₹6.95 Lakh – ₹7.40 Lakh', updated: 'Dec 2026', latest: true, icon: '🚜', bg: 'from-red-50 to-orange-50', warranty: '6 Years', dealerPhone: '9822112233' },
+      { id: 2, name: 'Swaraj 744 FE', brand: 'Swaraj', category: 'Tractors', spec: '48 HP • 3 Cylinder • Oil Immersed Brakes', price: 720000, priceText: '₹7.20 Lakh – ₹7.65 Lakh', updated: 'Dec 2026', latest: true, icon: '🚜', bg: 'from-blue-50 to-sky-50', warranty: '6 Years', dealerPhone: '9822112244' },
+      { id: 3, name: 'John Deere 5050 D', brand: 'John Deere', category: 'Tractors', spec: '50 HP • GearPro • Dual Clutch', price: 840000, priceText: '₹8.40 Lakh – ₹8.90 Lakh', updated: 'Dec 2026', latest: false, icon: '🚜', bg: 'from-emerald-50 to-green-100', warranty: '5 Years', dealerPhone: '9822112255' },
+      { id: 4, name: 'VST Shakti 130 DI Power Tiller', brand: 'VST Shakti', category: 'Power Tillers', spec: '13 HP Diesel • 600mm Width', price: 185000, priceText: '₹1.85 Lakh – ₹2.05 Lakh', updated: 'Dec 2026', latest: true, icon: '⚙️', bg: 'from-amber-50 to-yellow-50', warranty: '2 Years', dealerPhone: '9822112233' },
+      { id: 5, name: 'Honda Battery Knapsack Sprayer', brand: 'Honda', category: 'Sprayers', spec: '16L Tank • 12V Dual Pump • Fast Charge', price: 4200, priceText: '₹4,200 – ₹5,100', updated: 'Dec 2026', latest: true, icon: '💧', bg: 'from-cyan-50 to-blue-50', warranty: '1 Year', dealerPhone: '9822112266' },
+      { id: 6, name: 'Fieldking Rotavator 6ft', brand: 'Fieldking', category: 'Small Tools', spec: '42 Blades • Heavy Duty • 45–55 HP Tractor', price: 98000, priceText: '₹98,000 – ₹1.12 Lakh', updated: 'Dec 2026', latest: false, icon: '🛠️', bg: 'from-slate-100 to-slate-200', warranty: '1 Year', dealerPhone: '9822112244' },
+      { id: 7, name: 'Shaktiman Chaff Cutter', brand: 'Shaktiman', category: 'Small Tools', spec: '3 HP Electric / Tractor PTO Operated', price: 32500, priceText: '₹32,500 – ₹39,000', updated: 'Dec 2026', latest: false, icon: '🌾', bg: 'from-lime-50 to-emerald-50', warranty: '1 Year', dealerPhone: '9822112255' },
+      { id: 8, name: 'Neptune Power Sprayer (HTP)', brand: 'Neptune', category: 'Sprayers', spec: '35 LPM Flow • Brass Pump • Vineyard Ready', price: 18500, priceText: '₹18,500 – ₹22,000', updated: 'Dec 2026', latest: true, icon: '💦', bg: 'from-teal-50 to-emerald-50', warranty: '1 Year', dealerPhone: '9822112266' },
+      { id: 9, name: 'Kubota Multi-Crop Harvester', brand: 'Kubota', category: 'Harvesters', spec: '68 HP • Rubber Track • High Grain Recovery', price: 2450000, priceText: '₹24.50 Lakh – ₹26.00 Lakh', updated: 'Dec 2026', latest: true, icon: '🌾', bg: 'from-orange-50 to-amber-100', warranty: '2 Years', dealerPhone: '9822112233' },
+    ];
+
+    const DEALERS = [
+      { id: 1, name: 'Sahyadri Agro Motors', taluka: 'Pimpalgaon Baswant', address: 'Mumbai-Agra Highway, Near Onion Market', brands: ['Mahindra', 'VST Shakti', 'Kubota'], offer: 'Free 1st Service + ₹15,000 Exchange Bonus', rating: 4.8, phone: '9822112233', gst: '27AADCS1234F1Z2' },
+      { id: 2, name: 'Godavari Krishi Tractors', taluka: 'Niphad', address: 'Station Road, Opposite Sahakari Bank', brands: ['Swaraj', 'Fieldking', 'Shaktiman'], offer: '0% Downpayment Finance Available', rating: 4.7, phone: '9822112244', gst: '27BBGKT5678L1Z9' },
+      { id: 3, name: 'Kisan Shakti Implements', taluka: 'Sinnar', address: 'MIDC Gate 2, Nashik-Pune Highway', brands: ['John Deere', 'Shaktiman', 'Rotavators'], offer: 'Monsoon Spares Kit worth ₹3,500 Free', rating: 4.9, phone: '9822112255', gst: '27CCKSI9012M1Z4' },
+      { id: 4, name: 'Nashik Vineyard Tools & Sprayers', taluka: 'Satpur Nashik', address: 'Trimbak Road, Near ITI Signal', brands: ['Honda', 'Neptune', 'Small Tools'], offer: 'Flat 10% Off on Sprayer Batteries', rating: 4.6, phone: '9822112266', gst: '27DDNVS3456N1Z1' },
+    ];
+
+    const MECHANICS = [
+      { id: 1, name: 'Ramesh Patil', initials: 'RP', rating: 4.9, exp: '12 yrs', eta: '25 mins', fee: 299, skills: 'Mahindra & Swaraj Engine, Hydraulic Leak', area: 'Pimpalgaon Baswant', phone: '9765001122' },
+      { id: 2, name: 'Santosh Shinde', initials: 'SS', rating: 4.8, exp: '9 yrs', eta: '30 mins', fee: 299, skills: 'Clutch/Gearbox, John Deere Diagnostics', area: 'Niphad', phone: '9765003344' },
+      { id: 3, name: 'Ganesh Pawar', initials: 'GP', rating: 4.7, exp: '7 yrs', eta: '35 mins', fee: 249, skills: 'Power Tiller, Sprayers, Electrical Fault', area: 'Sinnar', phone: '9765005566' },
+      { id: 4, name: 'Vikram Jadhav', initials: 'VJ', rating: 4.9, exp: '14 yrs', eta: '40 mins', fee: 349, skills: 'Overheating, Radiator, Field Breakdown Specialist', area: 'Satpur Nashik', phone: '9765007788' },
+    ];
+
+    const MECH_MACHINES = ['Tractor', 'Power Tiller', 'Sprayer', 'Harvester', 'Pump/Engine'];
+    const MECH_PROBLEMS = ['Won’t start', 'Hydraulic leak', 'Clutch/Gear issue', 'Overheating', 'Electrical fault', 'General servicing'];
+    const TRACKER_STEPS = ['Requested', 'Accepted', 'On the way', 'Estimate Shared', 'Done'];
+
+    // ---------------- 3. PERSISTENT STATE ----------------
+    let state = {
+      lang: localStorage.getItem('ky_lang') || 'en',
+      phone: localStorage.getItem('ky_phone') || '',
+      category: 'All',
+      compareIds: JSON.parse(localStorage.getItem('ky_compare') || '[]'),
+      history: JSON.parse(localStorage.getItem('ky_history') || '[]'),
+      garage: JSON.parse(localStorage.getItem('ky_garage') || JSON.stringify([
+        { id: 101, name: 'Mahindra 575 DI XP Plus', year: 2023, nextService: '10 Jan 2027', warranty: 'Active (till 2029)' },
+        { id: 102, name: 'Neptune Power Sprayer', year: 2025, nextService: '05 Feb 2027', warranty: 'Active (till 2026)' },
+      ])),
+      mechForm: { machine: 'Tractor', problem: 'Won’t start', village: 'Pimpalgaon Baswant, Nashik' },
+      trackerIdx: 1,
+    };
+
+    function saveState() {
+      localStorage.setItem('ky_lang', state.lang);
+      localStorage.setItem('ky_phone', state.phone);
+      localStorage.setItem('ky_compare', JSON.stringify(state.compareIds));
+      localStorage.setItem('ky_history', JSON.stringify(state.history));
+      localStorage.setItem('ky_garage', JSON.stringify(state.garage));
+    }
+
+    // ---------------- 4. LANGUAGE & UI SYNC ----------------
+    function setLanguage(langCode) {
+      state.lang = langCode;
+      saveState();
+      const dict = TRANSLATIONS[langCode] || TRANSLATIONS.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lang') === langCode;
+        btn.className = active
+          ? 'lang-btn px-2 py-1.5 rounded-lg text-xs font-bold border bg-emeraldDeep text-white border-emeraldDeep transition'
+          : 'lang-btn px-2 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 transition';
+      });
+      showToast('Language updated');
+    }
+
+    function syncAuthUI() {
+      const loginText = document.getElementById('headerLoginText');
+      const menuPhone = document.getElementById('menuPhoneDisplay');
+      const menuAvatar = document.getElementById('menuAvatarText');
+      const menuAuthText = document.getElementById('menuAuthActionText');
+      const badge = document.getElementById('menuHistoryBadge');
+      badge.textContent = state.history.length;
+
+      if (state.phone) {
+        loginText.textContent = '+91 ' + state.phone;
+        menuPhone.textContent = '+91 ' + state.phone;
+        menuAvatar.textContent = '✓';
+        menuAuthText.textContent = TRANSLATIONS[state.lang].logout || 'Logout';
+      } else {
+        loginText.textContent = TRANSLATIONS[state.lang].login || 'Login';
+        menuPhone.textContent = 'Guest Farmer';
+        menuAvatar.textContent = 'FY';
+        menuAuthText.textContent = TRANSLATIONS[state.lang].login || 'Login';
+      }
+    }
+
+    // ---------------- 5. NAVIGATION ----------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('section-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabId;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition flex items-center gap-1.5 bg-amberBright text-emeraldDeep shadow'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 text-emerald-100 hover:bg-emerald-700/70';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleHeaderMenu(e) {
+      e.stopPropagation();
+      document.getElementById('headerMenuDropdown').classList.toggle('hidden');
+    }
+    function closeHeaderMenu() {
+      document.getElementById('headerMenuDropdown').classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('headerMenuDropdown');
+      if (!dd.classList.contains('hidden') && !e.target.closest('#headerMenuDropdown') && !e.target.closest('#menuTriggerBtn')) {
+        closeHeaderMenu();
+      }
+    });
+
+    // ---------------- 6. EQUIPMENT DISCOVERY & COMPARE ----------------
+    function renderCategoryChips() {
+      const categories = ['All', 'Tractors', 'Power Tillers', 'Sprayers', 'Harvesters', 'Small Tools'];
+      const container = document.getElementById('categoryChips');
+      container.innerHTML = categories.map(cat => {
+        const active = state.category === cat;
+        return `<button onclick="state.category='${cat}'; renderCategoryChips(); renderEquipment();" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap border transition ${active ? 'bg-emeraldDeep text-white border-emeraldDeep shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function renderEquipment() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const sort = document.getElementById('sortSelect')?.value || 'low';
+      let items = EQUIPMENT.filter(item => {
+        const matchCat = state.category === 'All' || item.category === state.category;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (sort === 'low') items.sort((a, b) => a.price - b.price);
+      if (sort === 'high') items.sort((a, b) => b.price - a.price);
+      if (sort === 'latest') items.sort((a, b) => (b.latest ? 1 : 0) - (a.latest ? 1 : 0));
+
+      const grid = document.getElementById('equipmentGrid');
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200 text-slate-500 font-semibold">No matching equipment found. Try clearing your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const isChecked = state.compareIds.includes(item.id);
+        const waMsg = encodeURIComponent(`Namaskar! I saw ${item.name} (${item.priceText}) on KisanYantra. Please share best Nashik offer.`);
+        return `
+          <div class="bg-white rounded-3xl border ${isChecked ? 'border-amberWarm ring-2 ring-amber-200' : 'border-slate-200'} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-br ${item.bg} p-5 flex items-center justify-between border-b border-slate-100">
+              <div class="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center text-4xl">${item.icon}</div>
+              <div class="text-right space-y-1">
+                <span class="inline-block px-2.5 py-1 rounded-full bg-emeraldDeep text-white text-[11px] font-bold">${item.category}</span>
+                <div class="text-[11px] font-semibold text-emerald-800">Updated: ${item.updated}</div>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col space-y-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${item.name}</h3>
+                <p class="text-xs font-semibold text-slate-600 mt-1">${item.spec}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+                <div class="text-[11px] font-bold text-emerald-700 uppercase">Starting from</div>
+                <div class="text-lg font-extrabold text-emeraldDeep">${item.priceText}</div>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none pt-1">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompare(${item.id})" class="w-4 h-4 accent-emeraldDeep rounded" />
+                <span>Compare (max 3)</span>
+              </label>
+              <div class="mt-auto grid grid-cols-2 gap-2 pt-2">
+                <a href="tel:+91${item.dealerPhone}" onclick="logInquiry('Call', '${item.name}')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold transition">
+                  📞 Call Dealer
+                </a>
+                <a href="https://wa.me/91${item.dealerPhone}?text=${waMsg}" target="_blank" onclick="logInquiry('WhatsApp', '${item.name}')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition">
+                  💬 WhatsApp
+                </a>
+              </div>
+              <button onclick="switchTab('dealers')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                View Verified Dealers
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCompare(id) {
+      if (state.compareIds.includes(id)) {
+        state.compareIds = state.compareIds.filter(x => x !== id);
+      } else {
+        if (state.compareIds.length >= 3) {
+          showToast('You can compare up to 3 machines at a time.');
+          renderEquipment();
+          return;
+        }
+        state.compareIds.push(id);
+      }
+      saveState();
+      renderEquipment();
+      syncCompareBar();
+    }
+
+    function syncCompareBar() {
+      const bar = document.getElementById('compareBar');
+      if (state.compareIds.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('compareCountBadge').textContent = `${state.compareIds.length}/3`;
+      const names = state.compareIds.map(id => EQUIPMENT.find(e => e.id === id)?.name.split(' ').slice(0, 2).join(' ')).join(', ');
+      document.getElementById('compareNamesPreview').textContent = names;
+    }
+
+    function clearCompare() {
+      state.compareIds = [];
+      saveState();
+      renderEquipment();
+      syncCompareBar();
+    }
+
+    function openCompareModal() {
+      if (state.compareIds.length < 2) {
+        showToast('Please select at least 2 machines to compare.');
+        return;
+      }
+      const items = state.compareIds.map(id => EQUIPMENT.find(e => e.id === id));
+      const body = document.getElementById('compareModalBody');
+      body.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[520px]">
+          <thead>
+            <tr class="border-b-2 border-slate-200">
+              <th class="p-3 text-xs font-bold uppercase text-slate-500">Feature</th>
+              ${items.map(i => `<th class="p-3 text-sm font-extrabold text-emeraldDeep">${i.icon} ${i.name}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            <tr><td class="p-3 font-bold text-slate-600">Category</td>${items.map(i => `<td class="p-3 font-semibold">${i.category}</td>`).join('')}</tr>
+            <tr><td class="p-3 font-bold text-slate-600">Price Range</td>${items.map(i => `<td class="p-3 font-extrabold text-amberWarm">${i.priceText}</td>`).join('')}</tr>
+            <tr><td class="p-3 font-bold text-slate-600">Specs / HP</td>${items.map(i => `<td class="p-3">${i.spec}</td>`).join('')}</tr>
+            <tr><td class="p-3 font-bold text-slate-600">Warranty</td>${items.map(i => `<td class="p-3 font-semibold text-emerald-700">${i.warranty}</td>`).join('')}</tr>
+            <tr><td class="p-3 font-bold text-slate-600">Last Updated</td>${items.map(i => `<td class="p-3">${i.updated}</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      `;
+      document.getElementById('compareModal').classList.remove('hidden');
+    }
+
+    function simulateVoiceSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = 'Mahindra';
+      renderEquipment();
+      showToast('🎤 Voice search heard: "Mahindra"');
+    }
+
+    function logInquiry(channel, itemName) {
+      state.history.unshift({
+        id: 'INQ-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'Dealer Inquiry (' + channel + ')',
+        title: itemName,
+        date: new Date().toLocaleDateString('en-IN'),
+        status: 'Contacted',
+      });
+      saveState();
+      syncAuthUI();
+    }
+
+    // ---------------- 7. VERIFIED DEALERS ----------------
+    function renderDealers() {
+      const taluka = document.getElementById('talukaFilter')?.value || 'All';
+      const list = DEALERS.filter(d => taluka === 'All' || d.taluka === taluka);
+      document.getElementById('dealersGrid').innerHTML = list.map(d => {
+        const waMsg = encodeURIComponent(`Namaskar ${d.name}, I found your showroom on KisanYantra. I want to inquire about farm equipment offers.`);
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emeraldDeep text-[11px] font-bold mb-1.5">
+                  ✅ GST Verified
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900">${d.name}</h3>
+                <p class="text-xs font-semibold text-slate-600">📍 ${d.taluka} — ${d.address}</p>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-amberLight text-amberWarm font-extrabold text-xs shrink-0">⭐ ${d.rating}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${d.brands.map(b => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${b}</span>`).join('')}
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+              🎁 Active Offer: ${d.offer}
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="tel:+91${d.phone}" onclick="logInquiry('Call', '${d.name}')" class="py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold text-center transition">📞 Call Showroom</a>
+              <a href="https://wa.me/91${d.phone}?text=${waMsg}" target="_blank" onclick="logInquiry('WhatsApp', '${d.name}')" class="py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold text-center transition">💬 WhatsApp</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------- 8. ON-DEMAND MECHANIC FLOW ----------------
+    function renderMechFormOptions() {
+      document.getElementById('mechMachineOptions').innerHTML = MECH_MACHINES.map(m => {
+        const active = state.mechForm.machine === m;
+        return `<button type="button" onclick="state.mechForm.machine='${m}'; renderMechFormOptions();" class="p-3 rounded-xl text-xs font-bold border transition ${active ? 'bg-emeraldDeep text-white border-emeraldDeep shadow' : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-emerald-50'}">${m}</button>`;
+      }).join('');
+      document.getElementById('mechProblemOptions').innerHTML = MECH_PROBLEMS.map(p => {
+        const active = state.mechForm.problem === p;
+        return `<button type="button" onclick="state.mechForm.problem='${p}'; renderMechFormOptions();" class="p-3 rounded-xl text-xs font-bold border transition ${active ? 'bg-amberWarm text-white border-amberWarm shadow' : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-amber-50'}">${p}</button>`;
+      }).join('');
+    }
+
+    function simulateAttachment(type) {
+      const el = document.getElementById('mechAttachStatus');
+      el.classList.remove('hidden');
+      el.textContent = type === 'voice' ? '✅ Voice note recorded (0:12 sec)' : '✅ Problem photo attached (engine_leak.jpg)';
+    }
+
+    function setMechStep(step) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById('mechStep' + n).classList.toggle('hidden', n !== step);
+        const pill = document.getElementById('stepIndicator' + n);
+        pill.className = n <= step
+          ? 'step-pill p-2.5 rounded-xl border text-center text-xs font-extrabold transition bg-emeraldDeep text-white border-emeraldDeep'
+          : 'step-pill p-2.5 rounded-xl border text-center text-xs font-bold transition bg-slate-50 text-slate-500 border-slate-200';
+      });
+    }
+
+    function goToMechStep2() {
+      state.mechForm.village = document.getElementById('mechVillageInput').value || 'Nashik';
+      document.getElementById('matchedAreaLabel').textContent = state.mechForm.village;
+      document.getElementById('mechanicsList').innerHTML = MECHANICS.map(m => `
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-white font-extrabold flex items-center justify-center shrink-0">${m.initials}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-slate-900">${m.name}</div>
+              <div class="text-xs font-semibold text-slate-600">⭐ ${m.rating} • ${m.exp} exp • ${m.area}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-extrabold text-red-600">ETA ${m.eta}</div>
+              <div class="text-sm font-extrabold text-emeraldDeep">₹${m.fee}</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100"><strong>Skills:</strong> ${m.skills}</p>
+          <button onclick="confirmMechanicBooking(${m.id})" class="w-full py-3 rounded-xl bg-amberWarm hover:bg-amberBright text-white font-extrabold text-sm shadow transition">
+            Book ${m.name} Now (₹${m.fee} visit)
+          </button>
+        </div>
+      `).join('');
+      setMechStep(2);
+    }
+
+    function confirmMechanicBooking(mechId) {
+      const m = MECHANICS.find(x => x.id === mechId);
+      const id = 'KY-' + Math.floor(1000 + Math.random() * 9000);
+      state.trackerIdx = 1;
+      document.getElementById('confirmBookingId').textContent = id;
+      document.getElementById('confirmSummaryText').textContent = `${m.name} assigned for ${state.mechForm.machine} (${state.mechForm.problem}) at ${state.mechForm.village}.`;
+      document.getElementById('confirmVisitFee').textContent = '₹' + m.fee;
+
+      state.history.unshift({
+        id,
+        type: 'Mechanic Booking',
+        title: `${state.mechForm.machine} — ${state.mechForm.problem} (${m.name})`,
+        date: new Date().toLocaleDateString('en-IN'),
+        status: 'Accepted • ETA ' + m.eta,
+      });
+      saveState();
+      syncAuthUI();
+      renderTracker();
+      setMechStep(3);
+      showToast('✅ Mechanic booked! Saved to History.');
+    }
+
+    function renderTracker() {
+      document.getElementById('trackerTimeline').innerHTML = TRACKER_STEPS.map((label, idx) => {
+        const done = idx <= state.trackerIdx;
+        return `
+          <div class="p-3 rounded-xl border text-center transition ${done ? 'bg-emeraldDeep text-white border-emeraldDeep font-extrabold' : 'bg-slate-50 text-slate-400 border-slate-200 font-semibold'}">
+            <div class="text-base mb-1">${done ? '✅' : '⏳'}</div>
+            <div class="text-xs">${label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function advanceTrackerStatus() {
+      state.trackerIdx = (state.trackerIdx + 1) % TRACKER_STEPS.length;
+      renderTracker();
+    }
+
+    // ---------------- 9. MY GARAGE ----------------
+    function renderGarage() {
+      document.getElementById('garageGrid').innerHTML = state.garage.map(g => `
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">🚜 ${g.name}</h3>
+              <p class="text-xs font-semibold text-slate-500">Purchased: ${g.year}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-[11px] font-bold">${g.warranty}</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs font-bold text-amber-900">
+            <span>🔔 Next Service Due:</span>
+            <span>${g.nextService}</span>
+          </div>
+          <button onclick="state.mechForm.problem='General servicing'; switchTab('mechanic'); setMechStep(1); renderMechFormOptions();" class="w-full py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold transition">
+            Book Service for this Machine
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleAddMachineForm() {
+      document.getElementById('addMachineForm').classList.toggle('hidden');
+    }
+
+    function addGarageMachine(e) {
+      e.preventDefault();
+      state.garage.unshift({
+        id: Date.now(),
+        name: document.getElementById('garageNameInput').value,
+        year: document.getElementById('garageYearInput').value,
+        nextService: document.getElementById('garageServiceInput').value,
+        warranty: 'Active',
+      });
+      saveState();
+      renderGarage();
+      e.target.reset();
+      toggleAddMachineForm();
+      showToast('Machine added to My Garage!');
+    }
+
+    // ---------------- 10. PARTNER ONBOARDING ----------------
+    function switchPartnerTab(mode) {
+      const isDealer = mode === 'dealer';
+      document.getElementById('dealerRegForm').classList.toggle('hidden', !isDealer);
+      document.getElementById('mechanicRegForm').classList.toggle('hidden', isDealer);
+      document.getElementById('partnerTabDealer').className = isDealer
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-extrabold transition bg-emeraldDeep text-white shadow'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-bold transition text-slate-600';
+      document.getElementById('partnerTabMechanic').className = !isDealer
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-extrabold transition bg-amberWarm text-white shadow'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-bold transition text-slate-600';
+    }
+
+    function submitPartnerForm(e, role) {
+      e.preventDefault();
+      const banner = document.getElementById('partnerConfirmBanner');
+      banner.classList.remove('hidden');
+      banner.textContent = `✅ Thank you! Your ${role} onboarding request has been received. Our Nashik team will call you within 24 hours for verification.`;
+      e.target.reset();
+      showToast(`${role} registration submitted!`);
+    }
+
+    // ---------------- 11. AUTHENTICATION (OTP 1234) ----------------
+    function openLoginModal() {
+      document.getElementById('loginStepPhone').classList.remove('hidden');
+      document.getElementById('loginStepOtp').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+    function sendSimulatedOtp() {
+      const phone = document.getElementById('loginPhoneInput').value.trim();
+      if (!/^\d{10}$/.test(phone)) {
+        showToast('Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      document.getElementById('loginStepPhone').classList.add('hidden');
+      document.getElementById('loginStepOtp').classList.remove('hidden');
+      showToast('Simulated OTP sent: 1234');
+    }
+    function verifySimulatedOtp() {
+      const otp = document.getElementById('loginOtpInput').value.trim();
+      if (otp !== '1234') {
+        showToast('Incorrect OTP. Please enter 1234.');
+        return;
+      }
+      state.phone = document.getElementById('loginPhoneInput').value.trim();
+      saveState();
+      syncAuthUI();
+      closeModal('loginModal');
+      showToast('✅ Logged in as +91 ' + state.phone);
+    }
+    function handleMenuAuthAction() {
+      closeHeaderMenu();
+      if (state.phone) {
+        state.phone = '';
+        saveState();
+        syncAuthUI();
+        showToast('Logged out successfully.');
+      } else {
+        openLoginModal();
+      }
+    }
+
+    // ---------------- 12. HISTORY MODAL & UTILS ----------------
+    function openHistoryModal() {
+      const body = document.getElementById('historyModalBody');
+      if (state.history.length === 0) {
+        body.innerHTML = `<div class="text-center py-10 text-slate-500 font-semibold">No bookings or inquiries yet. Call a dealer or book a mechanic to see them here!</div>`;
+      } else {
+        body.innerHTML = state.history.map(h => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-emeraldDeep">${h.type} • ${h.id}</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${h.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${h.date}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amberLight text-amberWarm text-xs font-bold shrink-0">${h.status}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // ---------------- 13. INITIALIZATION ----------------
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(state.lang);
+      syncAuthUI();
+      renderCategoryChips();
+      renderEquipment();
+      syncCompareBar();
+      renderDealers();
+      renderMechFormOptions();
+      setMechStep(1);
+      renderGarage();
+      switchPartnerTab('dealer');
+      switchTab('discover');
+    });
+  </script>
+</body>
+</html>
