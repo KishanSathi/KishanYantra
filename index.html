@@ -1239,8 +1239,30 @@
         : 'flex-1 py-2.5 rounded-xl text-sm font-bold transition text-slate-600';
     }
 
-    function submitPartnerForm(e, role) {
+    async function submitPartnerForm(e, role) {
       e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = { role, status: 'new', createdAt: new Date().toISOString() };
+      formData.forEach((value, key) => { data[key] = value; });
+
+      // Fallback in case inputs don't have "name" attributes
+      if (Object.keys(data).length <= 3) {
+        data.inputs = Array.from(e.target.querySelectorAll('input, select, textarea'))
+          .map(el => el.value.trim())
+          .filter(Boolean);
+      }
+
+      if (window.kisanDB) {
+        try {
+          await window.kisanDB.addDoc(
+            window.kisanDB.collection(window.kisanDB.db, "partner_registrations"),
+            data
+          );
+        } catch (err) {
+          console.error("Partner save error:", err);
+        }
+      }
+
       const banner = document.getElementById('partnerConfirmBanner');
       banner.classList.remove('hidden');
       banner.textContent = `✅ Thank you! Your ${role} onboarding request has been received. Our Nashik team will call you within 24 hours for verification.`;
