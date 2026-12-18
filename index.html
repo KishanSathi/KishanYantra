@@ -1145,7 +1145,7 @@
       setMechStep(2);
     }
 
-    function confirmMechanicBooking(mechId) {
+    async function confirmMechanicBooking(mechId) {
       const m = MECHANICS.find(x => x.id === mechId);
       const id = 'KY-' + Math.floor(1000 + Math.random() * 9000);
       state.trackerIdx = 1;
@@ -1160,12 +1160,37 @@
         date: new Date().toLocaleDateString('en-IN'),
         status: 'Accepted • ETA ' + m.eta,
       });
+
+      // Save booking to Firebase Firestore
+      if (window.kisanDB) {
+        try {
+          await window.kisanDB.addDoc(
+            window.kisanDB.collection(window.kisanDB.db, "mechanic_bookings"),
+            {
+              bookingId: id,
+              mechanicName: m.name,
+              visitFee: m.fee,
+              eta: m.eta,
+              machine: state.mechForm.machine || '',
+              problem: state.mechForm.problem || '',
+              village: state.mechForm.village || '',
+              phone: state.mechForm.phone || '',
+              status: 'new',
+              createdAt: new Date().toISOString()
+            }
+          );
+        } catch (err) {
+          console.error("Booking save error:", err);
+        }
+      }
+
       saveState();
       syncAuthUI();
       renderTracker();
       setMechStep(3);
-      showToast('✅ Mechanic booked! Saved to History.');
+      showToast('✅ Mechanic booked! Saved to History & Firebase.');
     }
+    
 
     function renderTracker() {
       document.getElementById('trackerTimeline').innerHTML = TRACKER_STEPS.map((label, idx) => {
