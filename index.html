@@ -1336,5 +1336,28 @@
       switchTab('discover');
     });
   </script>
+  <!-- Firebase Connection for KisanYantra -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC7IURp0vCtNm8YyEjZhzBzn1UaVUJcCgE",
+    authDomain: "kishanyantra-main.firebaseapp.com",
+    projectId: "kishanyantra-main",
+    storageBucket: "kishanyantra-main.firebasestorage.app",
+    messagingSenderId: "513502904517",
+    appId: "1:513502904517:web:a5df7ab53a3374e0b570ac",
+    measurementId: "G-ST1GQE7JDN"
+  };
+
+  // Start Firebase & Firestore Database
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Make Firestore available to your website buttons
+  window.kisanDB = { db, collection, addDoc, serverTimestamp };
+  console.log("KisanYantra connected to Firebase!");
+</script>
 </body>
 </html>
