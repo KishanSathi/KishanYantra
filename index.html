@@ -1308,27 +1308,41 @@
       document.getElementById('loginStepOtp').classList.add('hidden');
       document.getElementById('loginModal').classList.remove('hidden');
     }
-    function sendSimulatedOtp() {
+    async function sendSimulatedOtp() {
       const phone = document.getElementById('loginPhoneInput').value.trim();
       if (!/^\d{10}$/.test(phone)) {
         showToast('Please enter a valid 10-digit mobile number.');
         return;
       }
-      document.getElementById('loginStepPhone').classList.add('hidden');
-      document.getElementById('loginStepOtp').classList.remove('hidden');
-      showToast('Simulated OTP sent: 1234');
+      try {
+        showToast('Sending OTP...');
+        await window.kisanAuth.sendOTP(phone);
+        document.getElementById('loginStepPhone').classList.add('hidden');
+        document.getElementById('loginStepOtp').classList.remove('hidden');
+        showToast('OTP sent to +91 ' + phone);
+      } catch (err) {
+        console.error('OTP Send Error:', err);
+        showToast('Error sending OTP: ' + (err.message || 'Try again'));
+      }
     }
-    function verifySimulatedOtp() {
+    async function verifySimulatedOtp() {
       const otp = document.getElementById('loginOtpInput').value.trim();
-      if (otp !== '1234') {
-        showToast('Incorrect OTP. Please enter 1234.');
+      if (!/^\d{6}$/.test(otp)) {
+        showToast('Please enter the 6-digit OTP.');
         return;
       }
-      state.phone = document.getElementById('loginPhoneInput').value.trim();
-      saveState();
-      syncAuthUI();
-      closeModal('loginModal');
-      showToast('✅ Logged in as +91 ' + state.phone);
+      try {
+        showToast('Verifying OTP...');
+        await window.kisanAuth.verifyOTP(otp);
+        state.phone = document.getElementById('loginPhoneInput').value.trim();
+        saveState();
+        syncAuthUI();
+        closeModal('loginModal');
+        showToast('✅ Logged in as +91 ' + state.phone);
+      } catch (err) {
+        console.error('OTP Verify Error:', err);
+        showToast('Incorrect or expired OTP. Please try again.');
+      }
     }
     function handleMenuAuthAction() {
       closeHeaderMenu();
@@ -1394,7 +1408,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
   const firebaseConfig = {
     apiKey: "AIzaSyC7IURp0vCtNm8YyEjZhzBzn1UaVUJcCgE",
     authDomain: "kishanyantra-main.firebaseapp.com",
@@ -1410,9 +1424,35 @@
   const db = getFirestore(app);
 
   // Make Firestore available to your website buttons
-  window.kisanDB = { db, collection, addDoc, serverTimestamp };
+ window.kisanDB = { db, collection, addDoc, serverTimestamp };
   console.log("KisanYantra connected to Firebase!");
+
+  // Firebase Phone Auth
+  const auth = getAuth(app);
+  let confirmationResult = null;
+
+  window.kisanAuth = {
+    auth,
+    sendOTP: async (phone10Digits) => {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible'
+        });
+      }
+      confirmationResult = await signInWithPhoneNumber(auth, '+91' + phone10Digits, window.recaptchaVerifier);
+      return true;
+    },
+    verifyOTP: async (code) => {
+      if (!confirmationResult) throw new Error('Please request OTP first.');
+      const result = await confirmationResult.confirm(code);
+      return result.user;
+    },
+    logout: async () => {
+      await signOut(auth);
+    }
+  };
 </script>
+<div id="recaptcha-container"></div>
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
