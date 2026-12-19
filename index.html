@@ -243,11 +243,11 @@
                 </svg>
               </button>
             </div>
-            <div class="flex gap-2">
-              <button onclick="document.getElementById('equipmentGridSection').scrollIntoView({behavior:'smooth'})" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-amberBright hover:bg-amber-400 text-emeraldDeep font-extrabold text-sm shadow-lg transition whitespace-nowrap" data-i18n="browseEquipment">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button ...>
                 Browse Equipment
               </button>
-              <button onclick="switchTab('mechanic')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition whitespace-nowrap" data-i18n="bookMechanicBtn">
+              <button onclick="switchTab('mechanic')" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition whitespace-nowrap" data-i18n="bookMechanicBtn">
                 Book a Mechanic
               </button>
             </div>
@@ -872,11 +872,13 @@
 
       if (state.phone) {
         loginText.textContent = '+91 ' + state.phone;
+        loginText.classList.add('hidden', 'sm:inline');
         menuPhone.textContent = '+91 ' + state.phone;
         menuAvatar.textContent = '✓';
         menuAuthText.textContent = TRANSLATIONS[state.lang].logout || 'Logout';
       } else {
         loginText.textContent = TRANSLATIONS[state.lang].login || 'Login';
+        loginText.classList.remove('hidden', 'sm:inline');
         menuPhone.textContent = 'Guest Farmer';
         menuAvatar.textContent = 'FY';
         menuAuthText.textContent = TRANSLATIONS[state.lang].login || 'Login';
@@ -966,7 +968,8 @@
                 <span>Compare (max 3)</span>
               </label>
               <div class="mt-auto grid grid-cols-2 gap-2 pt-2">
-                <a href="tel:+91${item.dealerPhone}" onclick="logInquiry('Call', '${item.name}')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold transition">
+                <a href="tel:+91${item.dealerPhone
+                }" onclick="logInquiry('Call', '${item.name}')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold transition">
                   📞 Call Dealer
                 </a>
                 <a href="https://wa.me/91${item.dealerPhone}?text=${waMsg}" target="_blank" onclick="logInquiry('WhatsApp', '${item.name}')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition">
