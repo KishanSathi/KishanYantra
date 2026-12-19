@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <meta name="theme-color" content="#059669" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1401,12 +1403,17 @@
   };
 
   // Start Firebase & Firestore Database
-  const app = initializeApp(firebaseConfig);
+ const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
   // Make Firestore available to your website buttons
   window.kisanDB = { db, collection, addDoc, serverTimestamp };
   console.log("KisanYantra connected to Firebase!");
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
 </script>
 </body>
 </html>
