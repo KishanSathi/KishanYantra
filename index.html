@@ -60,7 +60,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand Logo & Location -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="switchTab('discover')" class="flex items-center gap-2 text-left focus:outline-none">
+        <button onclick="switchTab('discover')" class="flex items-center gap-2 text-left min-w-0 ...">
           <div class="w-10 h-10 rounded-xl bg-amberBright text-emeraldDeep flex items-center justify-center shadow-md shrink-0">
             <!-- Custom SVG Tractor / Gear Logo -->
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -71,10 +71,10 @@
               <path d="M12 9V5h2" />
             </svg>
           </div>
-          <div class="leading-tight truncate">
-            <div class="font-extrabold text-base sm:text-lg tracking-tight text-white">KisanYantra</div>
-            <div class="text-[11px] sm:text-xs text-amber-300 font-medium truncate" data-i18n="tagline">Buy it. Run it. Fix it.</div>
-          </div>
+          <div class="min-w-0 leading-tight">
+            <div class="font-extrabold text-sm sm:text-lg tracking-tight text-white truncate">KisanYantra</div>
+            <div class="text-[10px] sm:text-xs text-amber-300 font-medium truncate" data-i18n="tagline">Buy it. Run it. Fix it.</div>
+          </div> 
         </button>
 
         <!-- Location Pill -->
